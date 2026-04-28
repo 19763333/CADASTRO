@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Painel {STUDIOFLIX}</title>
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-purple: #bc13fe;
+            --bg-dark: #050505;
+            --card-bg: #111111e6; /* Leve transparência para ver a logo ao fundo */
+            --text: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- LOGO DE FUNDO (MARCA D'ÁGUA) --- */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%; /* Ajuste o tamanho da logo de fundo aqui */
+            max-width: 400px;
+            height: 400px;
+            background-image: url('COLE_O_LINK_DA_SUA_LOGO_AQUI');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.1; /* Opacidade baixa para não atrapalhar */
+            z-index: -1; /* Fica atrás de tudo */
+            pointer-events: none;
+        }
+
+        /* --- TELA DE LOGIN --- */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 20px;
+            border: 1px solid var(--neon-blue);
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-login {
+            width: 120px; /* Tamanho da logo na tela de login */
+            margin-bottom: 20px;
+        }
+
+        .login-card h2 { color: var(--neon-blue); margin-bottom: 25px; letter-spacing: 2px; font-weight: 800; }
+
+        .login-card input {
+            width: 100%; padding: 15px; margin-bottom: 15px;
+            background: #1a1a1a; border: 1px solid #333;
+            border-radius: 10px; color: #fff; box-sizing: border-box;
+            outline: none;
+        }
+
+        .btn-login {
+            width: 100%; padding: 15px;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            border: none; border-radius: 10px; font-weight: bold; cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        /* --- PAINEL PRINCIPAL --- */
+        #main-panel { display: none; }
+
+        .home-btn {
+            position: fixed; top: 15px; left: 15px;
+            padding: 12px 20px;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            border-radius: 30px;
+            display: flex; align-items: center; gap: 10px;
+            z-index: 1000; border: none; font-weight: 800; font-size: 14px;
+            box-shadow: 0 0 15px var(--neon-blue); text-transform: uppercase;
+        }
+
+        .sidebar {
+            position: fixed; top: 0; left: -320px; width: 300px; height: 100%;
+            background: var(--card-bg); border-right: 2px solid var(--neon-blue);
+            z-index: 1001; transition: 0.4s; padding: 20px; overflow-y: auto;
+            backdrop-filter: blur(15px);
+        }
+        .sidebar.active { left: 0; }
+
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); display: none; z-index: 1000;
+        }
+        .overlay.active { display: block; }
+
+        .container {
+            width: 100%; max-width: 850px; padding: 100px 20px 40px 20px;
+            display: flex; flex-direction: column; gap: 25px; margin: 0 auto;
+        }
+
+        .card { background: #161616e6; padding: 25px; border-radius: 15px; border: 1px solid #222; backdrop-filter: blur(5px); }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .input-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 11px; color: #777; text-transform: uppercase; }
+        
+        input, select { padding: 12px; background: #1f1f1f; border: 1px solid #333; border-radius: 8px; color: #fff; width: 100%; box-sizing: border-box; }
+
+        .btn-main { padding: 15px; border: none; border-radius: 8px; font-weight: bold; background: var(--neon-blue); color: #000; width: 100%; margin-top: 15px; text-transform: uppercase; cursor: pointer; }
+
+        .client-card { background: #1a1a1a; padding: 15px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid var(--neon-blue); position: relative; }
+        .del-x { position: absolute; top: 10px; right: 10px; color: #ff4444; background: none; border: none; font-size: 18px; cursor: pointer; }
+
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <img src="COLE_O_LINK_DA_SUA_LOGO_AQUI" alt="LOGO" class="logo-login" onerror="this.style.display='none'">
+            <h2>{STUDIOFLIX}</h2>
+            <input type="text" id="l-user" placeholder="Usuário">
+            <input type="password" id="l-pass" placeholder="Senha">
+            <button class="btn-login" onclick="entrar()">Acessar Sistema</button>
+            <p id="msg" style="color:#ff4444; display:none; font-size:12px; margin-top:15px; font-weight: bold;">ACESSO NEGADO!</p>
+        </div>
+    </div>
+
+    <div id="main-panel">
+        <button class="home-btn" onclick="openMenu()"><span>☰</span> HOME {GILMARFILHO}</button>
+        <div class="overlay" id="overlay" onclick="openMenu()"></div>
+
+        <div class="sidebar" id="sidebar">
+            <h3 style="color:var(--neon-purple); text-transform: uppercase;">Clientes Ativos</h3>
+            <hr border="0" style="border-top:1px solid #333; margin-bottom:20px;">
+            <div id="lista"></div>
+        </div>
+
+        <div class="container">
+            <h1 style="text-align:center; color:var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue);">PAINEL ADMINISTRATIVO</h1>
+
+            <div class="card">
+                <h3 style="margin-top:0; color:var(--neon-purple); font-size:14px;">CONFIGURAR PREÇOS (R$)</h3>
+                <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));">
+                    <div class="input-group"><label>Semanal</label><input type="number" id="v_s"></div>
+                    <div class="input-group"><label>Mensal</label><input type="number" id="v_m"></div>
+                    <div class="input-group"><label>Trimestral</label><input type="number" id="v_t"></div>
+                    <div class="input-group"><label>Anual</label><input type="number" id="v_a"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; color:var(--neon-blue); font-size:14px;">NOVO ASSINANTE</h3>
+                <form id="fCad">
+                    <div class="form-grid">
+                        <div class="input-group"><label>Nome do Cliente</label><input type="text" id="n" required></div>
+                        <div class="input-group"><label>WhatsApp</label><input type="tel" id="w"></div>
+                        <div class="input-group"><label>Plano</label>
+                            <select id="p">
+                                <option>Semanal</option><option>Mensal</option>
+                                <option>Trimestral</option><option>Anual</option>
+                            </select>
+                        </div>
+                        <div class="input-group"><label>Usuário IPTV</label><input type="text" id="u" required></div>
+                        <div class="input-group"><label>Vencimento</label><input type="date" id="v" required></div>
+                        <div class="input-group"><label>Valor Pago (R$)</label><input type="number" id="vl" step="0.01" required></div>
+                    </div>
+                    <button type="submit" class="btn-main">Cadastrar Cliente</button>
+                </form>
+            </div>
+            
+            <p style="text-align: center; color: #444; font-size: 10px; margin-top: 20px;">STUDIOFLIX BY GILMARFILHO © 2026</p>
+        </div>
+    </div>
+
+    <script>
+        // CREDENCIAIS
+        const U_CORRETO = "gilmarfilho";
+        const S_CORRETA = "Rosymira.7";
+
+        function entrar() {
+            const user = document.getElementById('l-user').value;
+            const pass = document.getElementById('l-pass').value;
+            if(user === U_CORRETO && pass === S_CORRETA) {
+                localStorage.setItem('sf_logado', 'true');
+                verificar();
+            } else {
+                document.getElementById('msg').style.display='block';
+            }
+        }
+
+        function verificar() {
+            if(localStorage.getItem('sf_logado') === 'true') {
+                document.getElementById('login-screen').style.display='none';
+                document.getElementById('main-panel').style.display='block';
+                renderizar();
+            }
+        }
+
+        function openMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        document.getElementById('fCad').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const cliente = {
+                id: Date.now(),
+                n: document.getElementById('n').value,
+                u: document.getElementById('u').value,
+                p: document.getElementById('p').value,
+                v: document.getElementById('v').value,
+                vl: document.getElementById('vl').value
+            };
+            let lista = JSON.parse(localStorage.getItem('sf_db')) || [];
+            lista.push(cliente);
+            localStorage.setItem('sf_db', JSON.stringify(lista));
+            this.reset();
+            renderizar();
+            alert("Cliente salvo com sucesso!");
+        });
+
+        function renderizar() {
+            const container = document.getElementById('lista');
+            const lista = JSON.parse(localStorage.getItem('sf_db')) || [];
+            container.innerHTML = '';
+            lista.forEach(c => {
+                const dataBR = c.v.split('-').reverse().join('/');
+                container.innerHTML += `
+                    <div class="client-card">
+                        <button class="del-x" onclick="deletar(${c.id})">🗑️</button>
+                        <h4>${c.n}</h4>
+                        <p>👤 User: ${c.u} | 💰 R$ ${c.vl}</p>
+                        <p>📅 Vence: ${dataBR} (${c.p})</p>
+                    </div>
+                `;
+            });
+        }
+
+        function deletar(id) {
+            if(confirm("Deseja excluir este cliente?")) {
+                let lista = JSON.parse(localStorage.getItem('sf_db')) || [];
+                lista = lista.filter(item => item.id !== id);
+                localStorage.setItem('sf_db', JSON.stringify(lista));
+                renderizar();
+            }
+        }
+
+        window.onload = verificar;
+    </script>
+</body>
+</html>
